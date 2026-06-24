@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>DragonFable</title>
+    <style>
+        :root {
+            --panel-bg: rgba(8, 8, 7, 0.84);
+            --panel-border: rgba(241, 199, 103, 0.32);
+            --text: #f6ead0;
+            --muted: #cab98f;
+            --accent: #f0c15a;
+            --game-aspect: 1.363636;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #stage {
+            width: 100vw;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #000;
+        }
+
+        #player {
+            width: min(100vw, calc(100vh * var(--game-aspect)));
+            height: min(100vh, calc(100vw / var(--game-aspect)));
+            background: #000;
+            overflow: hidden;
+        }
+
+        body[data-fit="fill"] #player {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        ruffle-player {
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        #status {
+            position: fixed;
+            left: 16px;
+            bottom: 14px;
+            max-width: min(660px, calc(100vw - 32px));
+            padding: 9px 11px;
+            border-radius: 4px;
+            border: 1px solid var(--panel-border);
+            background: var(--panel-bg);
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.35;
+            pointer-events: none;
+        }
+
+        #toolbar {
+            position: fixed;
+            top: max(10px, env(safe-area-inset-top));
+            right: max(10px, env(safe-area-inset-right));
+            display: flex;
+            gap: 8px;
+            padding: 6px;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            background: var(--panel-bg);
+            opacity: 0.88;
+        }
+
+        button {
+            min-width: 38px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid rgba(240, 193, 90, 0.36);
+            border-radius: 5px;
+            background: rgba(34, 26, 13, 0.86);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        button:active {
+            background: rgba(105, 68, 25, 0.9);
+            color: #fff7df;
+        }
+
+        #settings-panel {
+            position: fixed;
+            top: max(62px, calc(env(safe-area-inset-top) + 58px));
+            right: max(10px, env(safe-area-inset-right));
+            width: min(520px, calc(100vw - 20px));
+            max-height: calc(100vh - 88px);
+            overflow: auto;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            background: var(--panel-bg);
+            color: var(--text);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        #settings-panel[hidden],
+        #diagnostics[hidden] {
+            display: none;
+        }
+
+        #settings-panel h1,
+        #diagnostics h1 {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .setting-row {
+            display: grid;
+            grid-template-columns: minmax(112px, auto) 1fr;
+            align-items: center;
+            gap: 9px 12px;
+            padding: 9px 0;
+            border-top: 1px solid rgba(241, 199, 103, 0.16);
+        }
+
+        .setting-row:first-of-type {
+            border-top: 0;
+        }
+
+        .setting-row p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #diagnostics dl {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 6px 10px;
+            margin: 8px 0 12px;
+        }
+
+        #diagnostics dt {
+            color: var(--muted);
+        }
+
+        #diagnostics dd {
+            min-width: 0;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+        }
+
+        .actions button {
+            width: auto;
+            min-width: 88px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .setting-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script>
+        if (localStorage.getItem("rendererConfigVersion") !== "7") {
+            localStorage.setItem("rendererMode", "webgl");
+            localStorage.setItem("rendererConfigVersion", "7");
+        }
+        const savedRendererMode = localStorage.getItem("rendererMode") || "webgl";
+        const preferredRenderer = savedRendererMode === "auto" ? null : savedRendererMode;
+        window.RufflePlayer = window.RufflePlayer || {};
+        window.RufflePlayer.config = {
+            publicPath: "app_assets/ruffle/",
+            autoplay: "on",
+            unmuteOverlay: "hidden",
+            letterbox: "on",
+            warnOnUnsupportedContent: true,
+            logLevel: "warn",
+            preferredRenderer: preferredRenderer,
+            quality: "high"
+        };
+    </script>
+    <script src="app_assets/ruffle/ruffle.js"></script>
+</head>
+<body>
+    <main id="stage">
+        <div id="player"></div>
+    </main>
+    <div id="status">Loading DragonFable...</div>
+    <nav id="toolbar" aria-label="Controls">
+        <button id="settings-toggle" type="button" title="Settings">Config</button>
+    </nav>
+    <section id="settings-panel" hidden>
+        <h1>Settings</h1>
+        <div class="setting-row">
+            <button id="menu" type="button">Menu</button>
+            <p>Return to game selection.</p>
+        </div>
+        <div class="setting-row">
+            <button id="reload" type="button">Reload</button>
+            <p>Restart the game.</p>
+        </div>
+        <div class="setting-row">
+            <button id="recover" type="button">Recover</button>
+            <p>Try this first if the screen goes black.</p>
+        </div>
+        <div class="setting-row">
+            <button id="fit" type="button">Fit</button>
+            <p>Toggle original aspect or full screen.</p>
+        </div>
+        <div class="setting-row">
+            <button id="renderer" type="button">Renderer</button>
+            <p>Change the Ruffle renderer.</p>
+        </div>
+        <div class="setting-row">
+            <button id="debug" type="button">Debug</button>
+            <p>Show current SWF and renderer.</p>
+        </div>
+        <div id="diagnostics" hidden>
+            <h1>Debug</h1>
+            <dl>
+                <dt>Status</dt>
+                <dd id="diag-status">-</dd>
+                <dt>SWF</dt>
+                <dd id="diag-swf">-</dd>
+                <dt>Version</dt>
+                <dd id="diag-ver">-</dd>
+                <dt>Fit</dt>
+                <dd id="diag-fit">-</dd>
+                <dt>Ruffle</dt>
+                <dd id="diag-ruffle">-</dd>
+                <dt>Renderer</dt>
+                <dd id="diag-renderer">-</dd>
+            </dl>
+        </div>
+        <div class="actions">
+            <button id="clear" type="button">Clear cache</button>
+            <button id="exit" type="button">Exit</button>
+            <button id="close-settings" type="button">Close</button>
+        </div>
+    </section>
+
+    <script>
+        const game = {
+            pageUrl: "https://play.dragonfable.com/game/web.asp",
+            fallbackSwfUrl: "https://play.dragonfable.com/game/DFLoader.swf?ver=942808",
+            swfPattern: /DFLoader\.swf\?ver=([A-Za-z0-9._-]+)/gi,
+            swfPath: "DFLoader.swf?ver=",
+            baseUrl: "https://play.dragonfable.com/game/",
+            aspect: 750 / 550
+        };
+
+        const status = document.getElementById("status");
+        const playerHost = document.getElementById("player");
+        const settingsPanel = document.getElementById("settings-panel");
+        const diagnostics = document.getElementById("diagnostics");
+        const diagStatus = document.getElementById("diag-status");
+        const diagSwf = document.getElementById("diag-swf");
+        const diagVer = document.getElementById("diag-ver");
+        const diagFit = document.getElementById("diag-fit");
+        const diagRuffle = document.getElementById("diag-ruffle");
+        const diagRenderer = document.getElementById("diag-renderer");
+        let player = null;
+        let currentSwfUrl = "";
+        let currentStatus = "Iniciando";
+        let rendererMode = localStorage.getItem("rendererMode") || "webgl";
+
+        function setStatus(message, persistent = false) {
+            currentStatus = message;
+            status.textContent = message;
+            status.hidden = false;
+            updateDiagnostics();
+            if (!persistent) {
+                window.clearTimeout(setStatus.timer);
+                setStatus.timer = window.setTimeout(() => {
+                    status.hidden = true;
+                }, 1800);
+            }
+        }
+
+        function setFit(mode) {
+            document.body.dataset.fit = mode;
+            localStorage.setItem("fitMode", mode);
+            updateDiagnostics();
+        }
+
+        function updateDiagnostics() {
+            diagStatus.textContent = currentStatus;
+            diagSwf.textContent = currentSwfUrl || "-";
+            diagVer.textContent = currentSwfUrl ? (new URL(currentSwfUrl, location.href).searchParams.get("ver") || "-") : "-";
+            diagFit.textContent = document.body.dataset.fit || "contain";
+            diagRuffle.textContent = window.RufflePlayer ? "loaded" : "unavailable";
+            diagRenderer.textContent = rendererMode;
+        }
+
+        function cycleRenderer() {
+            const order = ["webgl", "wgpu-webgl", "canvas", "auto"];
+            rendererMode = order[(order.indexOf(rendererMode) + 1) % order.length];
+            localStorage.setItem("rendererMode", rendererMode);
+            setStatus("Renderer: " + rendererMode + ". Reloading...", true);
+            location.reload();
+        }
+
+        async function recoverScreen() {
+            setStatus("Recovering screen...", true);
+            try {
+                if (player) {
+                    const ruffle = player.ruffle();
+                    if (ruffle.suspended) {
+                        ruffle.resume();
+                    } else {
+                        ruffle.suspend();
+                        await new Promise((resolve) => setTimeout(resolve, 120));
+                        ruffle.resume();
+                    }
+
+                    player.style.opacity = "0.985";
+                    player.style.transform = "translateZ(0) scale(0.9999)";
+                    playerHost.style.transform = "translateZ(0)";
+                    void player.offsetHeight;
+                    window.requestAnimationFrame(() => {
+                        player.style.opacity = "";
+                        player.style.transform = "";
+                        playerHost.style.transform = "";
+                    });
+                }
+
+                if (window.AndroidBridge && window.AndroidBridge.recoverWebView) {
+                    window.AndroidBridge.recoverWebView();
+                }
+
+                setStatus("Recovery sent.");
+            } catch (error) {
+                console.error(error);
+                setStatus("Recovery failed. Use Reload if needed.", true);
+            }
+        }
+
+        function installRendererRecovery() {
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && player) {
+                    try {
+                        player.ruffle().resume();
+                    } catch (error) {
+                        console.warn("Could not resume Ruffle.", error);
+                    }
+                }
+            });
+
+            window.addEventListener("pageshow", () => {
+                if (player) {
+                    try {
+                        player.ruffle().resume();
+                    } catch (error) {
+                        console.warn("Could not resume Ruffle.", error);
+                    }
+                }
+            });
+
+            window.addEventListener("error", (event) => {
+                console.error("JS error:", event.message);
+                setStatus("Player error. Try Recover or Reload.", true);
+            });
+
+            window.addEventListener("unhandledrejection", (event) => {
+                console.error("Unhandled promise:", event.reason);
+                setStatus("Load error. Try Reload.", true);
+            });
+
+            document.addEventListener("webglcontextlost", (event) => {
+                event.preventDefault();
+                if (rendererMode !== "canvas") {
+                    localStorage.setItem("rendererMode", "canvas");
+                    setStatus("Graphics context lost. Switching to canvas...", true);
+                    window.setTimeout(() => location.reload(), 700);
+                } else {
+                    setStatus("Graphics context lost. Reload the game.", true);
+                }
+            }, true);
+        }
+
+        function detectSwfFromHtml(html) {
+            const matches = [...html.matchAll(game.swfPattern)];
+            if (!matches.length) {
+                return null;
+            }
+
+            const newest = matches
+                .map((match) => ({
+                    version: Number.parseInt(match[1].replace(/\D/g, ""), 10),
+                    url: new URL(game.swfPath + match[1], game.baseUrl).href
+                }))
+                .sort((a, b) => (Number.isFinite(b.version) ? b.version : 0) - (Number.isFinite(a.version) ? a.version : 0))[0];
+            return newest.url;
+        }
+
+        async function readPageText(url) {
+            if (window.AndroidBridge && window.AndroidBridge.fetchText) {
+                const text = window.AndroidBridge.fetchText(url);
+                if (text) {
+                    return text;
+                }
+            }
+
+            const response = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), {
+                cache: "no-store",
+                credentials: "include"
+            });
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+            return response.text();
+        }
+
+        async function resolveLatestSwf() {
+            const cached = localStorage.getItem("lastDragonFableSwfUrl") || game.fallbackSwfUrl;
+            currentSwfUrl = cached;
+            setStatus("Updating DFLoader...", true);
+
+            try {
+                const html = await readPageText(game.pageUrl);
+                const latest = detectSwfFromHtml(html);
+                if (!latest) {
+                    throw new Error("DFLoader not found.");
+                }
+                currentSwfUrl = latest;
+                localStorage.setItem("lastDragonFableSwfUrl", latest);
+                return latest;
+            } catch (error) {
+                console.warn("Using cached/fallback DFLoader.", error);
+                localStorage.setItem("lastDragonFableSwfUrl", cached);
+                setStatus("Could not update loader. Using cached DFLoader.", true);
+                return cached;
+            }
+        }
+
+        function clearPlayer() {
+            player = null;
+            playerHost.replaceChildren();
+        }
+
+        async function loadDragonFable() {
+            try {
+                settingsPanel.hidden = true;
+                clearPlayer();
+
+                setStatus("Loading DragonFable...", true);
+                const ruffle = window.RufflePlayer.newest();
+                player = ruffle.createPlayer();
+                playerHost.appendChild(player);
+                const swfUrl = await resolveLatestSwf();
+
+                await player.ruffle().load({
+                    url: swfUrl,
+                    base: game.baseUrl,
+                    allowNetworking: "all",
+                    preferredRenderer: rendererMode === "auto" ? null : rendererMode,
+                    parameters: {
+                        base: game.baseUrl,
+                        allowScriptAccess: "always",
+                        allowNetworking: "all",
+                        allowFullScreen: "true",
+                        menu: "false",
+                        scale: "exactfit"
+                    }
+                });
+
+                setStatus("DragonFable loaded.");
+            } catch (error) {
+                console.error(error);
+                setStatus("Failed to load DragonFable. Check connection and reload.", true);
+            }
+        }
+
+        async function clearCache() {
+            try {
+                localStorage.removeItem("lastDragonFableSwfUrl");
+                if (window.AndroidBridge) {
+                    window.AndroidBridge.clearGameData();
+                }
+                setStatus("Cache cleared. Reloading...", true);
+                window.setTimeout(() => location.reload(), 500);
+            } catch (error) {
+                console.error(error);
+                setStatus("Could not clear all data now.", true);
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            setFit(localStorage.getItem("fitMode") || "contain");
+            document.getElementById("settings-toggle").addEventListener("click", () => {
+                settingsPanel.hidden = !settingsPanel.hidden;
+                updateDiagnostics();
+            });
+            document.getElementById("menu").addEventListener("click", () => {
+                location.href = "https://play.dragonfable.com/game/index.html";
+            });
+            document.getElementById("reload").addEventListener("click", loadDragonFable);
+            document.getElementById("recover").addEventListener("click", recoverScreen);
+            document.getElementById("fit").addEventListener("click", () => {
+                setFit(document.body.dataset.fit === "fill" ? "contain" : "fill");
+            });
+            document.getElementById("renderer").addEventListener("click", cycleRenderer);
+            document.getElementById("debug").addEventListener("click", () => {
+                diagnostics.hidden = !diagnostics.hidden;
+                updateDiagnostics();
+            });
+            document.getElementById("close-settings").addEventListener("click", () => {
+                settingsPanel.hidden = true;
+            });
+            document.getElementById("clear").addEventListener("click", clearCache);
+            document.getElementById("exit").addEventListener("click", () => {
+                if (window.AndroidBridge) {
+                    window.AndroidBridge.exitApp();
+                }
+            });
+            installRendererRecovery();
+            loadDragonFable();
+        });
+    </script>
+</body>
+</html>

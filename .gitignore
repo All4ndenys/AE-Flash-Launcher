@@ -1,0 +1,53 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+
+# Local SDK and machine-specific config
+local.properties
+
+# Generated APKs, bundles, and mapping files
+*.apk
+*.ap_
+*.aab
+*.aar
+*.dex
+*.class
+mapping.txt
+outputs/
+
+# Signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.properties.local
+keystore.properties
+
+# Native / external build outputs
+.cxx/
+externalNativeBuild/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*~
+

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>AE Flash Launcher</title>
+    <style>
+        :root {
+            --panel-bg: rgba(8, 8, 7, 0.88);
+            --panel-border: rgba(241, 199, 103, 0.32);
+            --text: #f6ead0;
+            --muted: #cab98f;
+            --accent: #f0c15a;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #050505;
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        main {
+            width: 100vw;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            box-sizing: border-box;
+            background:
+                radial-gradient(circle at 50% 16%, rgba(240, 193, 90, 0.15), transparent 34%),
+                #050505;
+        }
+
+        .panel {
+            width: min(720px, calc(100vw - 36px));
+            padding: 18px;
+            box-sizing: border-box;
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            background: var(--panel-bg);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-size: 20px;
+            letter-spacing: 0;
+        }
+
+        p {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .credit {
+            margin: -2px 0 14px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        button {
+            min-height: 84px;
+            padding: 12px;
+            border: 1px solid rgba(240, 193, 90, 0.36);
+            border-radius: 5px;
+            background: rgba(34, 26, 13, 0.86);
+            color: var(--text);
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        button:active {
+            background: rgba(105, 68, 25, 0.9);
+            color: #fff7df;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 0;
+            color: #fff4d6;
+            font-size: 15px;
+        }
+
+        @media (max-width: 560px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="panel">
+            <h1>AE Flash Launcher</h1>
+            <p>Select a game.</p>
+            <div class="credit">Made by Etaiver.</div>
+            <div class="grid">
+                <button type="button" id="dragonfable">
+                    <strong>DragonFable</strong>
+                </button>
+                <button type="button" id="aqw">
+                    <strong>AQWorlds</strong>
+                </button>
+                <button type="button" id="adventurequest">
+                    <strong>AdventureQuest</strong>
+                </button>
+                <button type="button" id="mechquest">
+                    <strong>MechQuest</strong>
+                </button>
+            </div>
+        </section>
+    </main>
+    <script>
+        // DragonFable reads the official web page to keep DFLoader.swf updated.
+        document.getElementById("dragonfable").addEventListener("click", () => {
+            location.href = "https://play.dragonfable.com/game/dragonfable.html";
+        });
+        // AQWorlds runs from game.aq.com and uses the local socket proxy in MainActivity.
+        document.getElementById("aqw").addEventListener("click", () => {
+            location.href = "https://game.aq.com/game/aqw.html";
+        });
+        // AdventureQuest reads aq.battleon.com/game/web and uses its declared SWF/base.
+        document.getElementById("adventurequest").addEventListener("click", () => {
+            location.href = "https://aq.battleon.com/game/adventurequest.html";
+        });
+        // MechQuest loads MQLoader4.swf from the official MechQuest origin.
+        document.getElementById("mechquest").addEventListener("click", () => {
+            location.href = "https://play.mechquest.com/game/mechquest.html";
+        });
+    </script>
+</body>
+</html>
