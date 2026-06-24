@@ -124,6 +124,8 @@ app/
 
 ## Legal
 
+https://github.com/All4ndenys/AE-Flash-Launcher/releases
+
 All game names, artwork, SWF files, and related assets belong to their respective owners.
 
 This project is intended as a fan-made launcher/emulation wrapper for personal and educational use.
