@@ -6,6 +6,8 @@ It provides a simple full-screen game selector and loads each supported game fro
 
 > This is an unofficial fan-made project. It is not affiliated with, endorsed by, or maintained by Artix Entertainment.
 
+https://github.com/All4ndenys/AE-Flash-Launcher/releases
+
 ## Credits
 
 Made by **Etaiver**.
@@ -123,8 +125,6 @@ app/
 - AQWorlds requires extra socket handling, implemented locally in `MainActivity.java`.
 
 ## Legal
-
-https://github.com/All4ndenys/AE-Flash-Launcher/releases
 
 All game names, artwork, SWF files, and related assets belong to their respective owners.
 
